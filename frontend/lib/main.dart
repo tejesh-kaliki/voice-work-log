@@ -1,22 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
 
-import 'router/app_router.dart';
+import 'theme/app_theme.dart';
+import 'widgets/recorder_panel.dart';
 
-void main() {
-  runApp(const ProviderScope(child: VocieWorkLogApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await windowManager.ensureInitialized();
+
+  const options = WindowOptions(
+    size: Size(WindowSpec.width, WindowSpec.collapsedHeight),
+    minimumSize: Size(WindowSpec.width, WindowSpec.collapsedHeight),
+    center: false,
+    backgroundColor: Colors.transparent,
+    skipTaskbar: false,
+    titleBarStyle: TitleBarStyle.hidden,
+    alwaysOnTop: true,
+  );
+  await windowManager.waitUntilReadyToShow(options, () async {
+    await windowManager.setAsFrameless();
+    await windowManager.setAlwaysOnTop(true);
+    await windowManager.setResizable(false);
+    await windowManager.show();
+  });
+
+  runApp(const ProviderScope(child: VoiceWorkLogApp()));
 }
 
-class VocieWorkLogApp extends ConsumerWidget {
-  const VocieWorkLogApp({super.key});
+class VoiceWorkLogApp extends StatelessWidget {
+  const VoiceWorkLogApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(appRouterProvider);
-    return MaterialApp.router(
-      title: 'Vocie Work Log',
-      theme: ThemeData(useMaterial3: true),
-      routerConfig: router,
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Voice Work Log',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Colors.transparent,
+        splashFactory: NoSplash.splashFactory,
+      ),
+      // Transparent scaffold so the window's rounded corners show through.
+      home: const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: RecorderPanel(),
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 )
+
 // MailConfig drives the transactional mail package. Provider selects the
 // transport at runtime ("smtp" -> Mailpit/SMTP, "ses" -> AWS SES, anything else
 // -> the log transport, which prints the message to the server log). Switching
@@ -18,9 +19,9 @@ type MailConfig struct {
 	SenderName    string `yaml:"sender_name"`
 	AppName       string `yaml:"app_name"`
 	// BaseURL is the public app URL used to build links (token verification method).
-	BaseURL string `yaml:"base_url"`
-	SMTP SMTPConfig `yaml:"smtp"`
-	SES  SESConfig  `yaml:"ses"`
+	BaseURL string     `yaml:"base_url"`
+	SMTP    SMTPConfig `yaml:"smtp"`
+	SES     SESConfig  `yaml:"ses"`
 }
 
 type SMTPConfig struct {
@@ -42,6 +43,15 @@ type Config struct {
 	Observability ObservabilityConfig `yaml:"observability"`
 	Token         TokenConfig         `yaml:"token"`
 	Mail          MailConfig          `yaml:"mail"`
+	Speaches      SpeachesConfig      `yaml:"speaches"`
+}
+
+// SpeachesConfig points at a self-hosted speaches server (OpenAI-compatible STT).
+// BaseURL is the server root (no trailing /v1); Model is the default transcription
+// model used when a request does not override it.
+type SpeachesConfig struct {
+	BaseURL string `yaml:"base_url"`
+	Model   string `yaml:"model"`
 }
 
 // TokenConfig holds JWT signing settings (used by the auth module).
@@ -94,6 +104,7 @@ func Load(path string) (*Config, error) {
 		Server:        ServerConfig{Port: "8080"},
 		Observability: ObservabilityConfig{ServiceName: "backend"},
 		Token:         TokenConfig{ExpiryHours: 1, RefreshExpiryHours: 720},
+		Speaches:      SpeachesConfig{BaseURL: "http://localhost:8000", Model: "Systran/faster-whisper-small"},
 	}
 
 	if b, err := os.ReadFile(path); err == nil {
@@ -116,6 +127,8 @@ func Load(path string) (*Config, error) {
 	envOverride(&cfg.Mail.SES.Region, "SES_REGION")
 	envOverride(&cfg.Mail.SES.AccessKeyID, "SES_ACCESS_KEY_ID")
 	envOverride(&cfg.Mail.SES.SecretAccessKey, "SES_SECRET_ACCESS_KEY")
+	envOverride(&cfg.Speaches.BaseURL, "SPEACHES_BASE_URL")
+	envOverride(&cfg.Speaches.Model, "SPEACHES_MODEL")
 
 	if err := checkProductionSecret(cfg); err != nil {
 		return nil, err

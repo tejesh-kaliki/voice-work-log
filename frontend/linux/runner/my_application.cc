@@ -52,7 +52,10 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "vocie_work_log");
   }
 
-  gtk_window_set_default_size(window, 1280, 720);
+  // Always-on-top mic widget: open at the collapsed size natively so it is
+  // correct on Wayland (where window_manager's setSize and Hyprland's open-time
+  // size rule race the app_id and often miss). The Dart side grows it on expand.
+  gtk_window_set_default_size(window, 320, 96);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(

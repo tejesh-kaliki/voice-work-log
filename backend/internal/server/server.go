@@ -12,16 +12,17 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"github.com/exaring/otelpgx"
+	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/auth"
 	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/mail"
 	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/migrate"
 	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/observability"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/auth"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/mail"
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/voice"
 )
 
 func Run() {
@@ -72,6 +73,9 @@ func Run() {
 	api := r.Group("/api/v1")
 	authSvc := auth.New(pool, cfg.Token, mail.New(cfg.Mail))
 	authSvc.Register(api)
+
+	// Domains register their routes here.
+	voice.New(cfg.Speaches).Register(r)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Server.Port,

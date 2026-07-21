@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Vocie Work Log API
+  version: 0.1.0
+paths:
+  /v1/voice/transcribe:
+    post:
+      operationId: transcribeVoice
+      summary: Transcribe an audio recording to text via the configured speaches server
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - audio
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: The recorded audio file (e.g. wav/webm/m4a).
+                model:
+                  type: string
+                  description: >-
+                    Optional STT model id override. Defaults to the server's
+                    configured speaches model when omitted.
+      responses:
+        "200":
+          description: Transcription succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionResult"
+        "400":
+          description: Missing or invalid audio upload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: The speaches server was unreachable or returned an error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    TranscriptionResult:
+      type: object
+      required:
+        - transcript
+      properties:
+        transcript:
+          type: string
+          description: The plain-text transcript of the audio.
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
