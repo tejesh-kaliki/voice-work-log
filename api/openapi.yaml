@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Vocie Work Log API
+  version: 0.1.0
+tags:
+  - name: health_other
+    x-displayName: other
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+      tags:
+        - health_other
+components: {}
+x-tagGroups:
+  - name: Vocie Work Log API
+    tags:
+      - health_other
+servers:
+  - url: http://localhost:8080
+    description: Local
