@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Voice Work Log
+Exec=voice_work_log
+Icon=voice_work_log
+Categories=Utility;
+Terminal=false
