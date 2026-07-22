@@ -13,10 +13,15 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/exaring/otelpgx"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
 	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/migrate"
 	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/observability"
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/auth"
+	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/mail"
 )
 
 func Run() {
@@ -34,12 +39,39 @@ func Run() {
 	obs := observability.Init(cfg.Observability.ServiceName, cfg.Observability.Endpoint)
 	defer obs.Shutdown()
 
+	// Build the shared pgx pool and attach the otelpgx tracer to the same
+	// pipeline observability installed (no-op until an exporter is configured).
+	poolCfg, err := pgxpool.ParseConfig(cfg.Database.URL)
+	if err != nil {
+		log.Fatalf("database: %v", err)
+	}
+	poolCfg.ConnConfig.Tracer = otelpgx.NewTracer(otelpgx.WithTracerProvider(obs.TracerProvider()))
+	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	if err != nil {
+		log.Fatalf("database: %v", err)
+	}
+	defer pool.Close()
+	if err := pool.Ping(ctx); err != nil {
+		log.Fatalf("database: %v", err)
+	}
+
+	migrationsDir := os.Getenv("MIGRATE_PATH")
+	if migrationsDir == "" {
+		migrationsDir = "sql/schema"
+	}
+	if err := migrate.Up(ctx, cfg.Database.URL, "", migrationsDir); err != nil {
+		log.Fatalf("migrate: %v", err)
+	}
+
 	r := gin.Default()
 	r.Use(corsMiddleware())
 	r.Use(otelgin.Middleware(cfg.Observability.ServiceName))
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
+	api := r.Group("/api/v1")
+	authSvc := auth.New(pool, cfg.Token, mail.New(cfg.Mail))
+	authSvc.Register(api)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Server.Port,

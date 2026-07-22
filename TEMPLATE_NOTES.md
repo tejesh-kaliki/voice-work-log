@@ -38,6 +38,47 @@ customer app's client bundle and docs, adopt the split-spec pattern:
 This is documentation-only here. Note it hides endpoints from the bundle, it is
 **not** a substitute for authz.
 
+## Authentication & transactional email
+
+Signup, login, email verification and password reset live in `internal/auth`,
+backed by `internal/mail`.
+
+**Credentials never leak to clients.** Verification codes and password-reset
+codes are delivered through the mailer only — they are never
+returned in any API response. This holds regardless of the configured provider.
+
+Verification method: **otp** (6-digit codes, 15-minute expiry, constant-time compared).
+
+**Signup does not start a session.** `POST /auth/signup` creates the (unverified)
+account, emails the OTP, and returns a short-lived `verification_token` — *not*
+an access/refresh pair. The client submits that token plus the emailed code to
+`POST /auth/verify`, which marks the account verified and returns the session.
+This keeps unverified accounts from holding live sessions. The frontend
+implements exactly this flow: signup screen -> OTP screen -> home.
+
+### Mail providers
+
+`internal/mail` selects a transport at runtime from `mail.provider`:
+
+- `smtp` — standard SMTP. Locally this points at **Mailpit** (web UI on
+  http://localhost:8025) so you can read every email without sending anything.
+- `ses` — AWS SES v2. In production set `MAIL_PROVIDER=ses` plus `SES_REGION`
+  (credentials resolve from `SES_ACCESS_KEY_ID`/`SES_SECRET_ACCESS_KEY` or the
+  default AWS chain — env, profile, or IAM role).
+- anything else / empty — the **log transport**: the email is written to the
+  server log instead of being sent. This is the safe default, so the app boots
+  with zero email infrastructure and credentials stay observable in dev.
+
+Email templates are embedded HTML in `internal/mail/templates/`. Add a new email
+type by adding a template + a typed `Send*` method on the mailer.
+
+### Local development
+
+```sh
+docker compose -f docker-compose.services.yml up -d   # postgres + mailpit
+cd backend && go run ./cmd/server
+```
+Open http://localhost:8025 to read the verification / reset emails.
 
 ## Tier-2 modules
 
@@ -135,7 +176,7 @@ The Flutter app ships a working auth flow as a reference:
 - `lib/auth/auth_controller.dart` — Riverpod controller holding the current user
   (loads `/auth/me` on startup; `login` / `signup` / `logout`).
 - `lib/router/app_router.dart` — GoRouter with an auth redirect.
-- `lib/screens/` — login, signup, home.
+- `lib/screens/` — login, signup, OTP verification, home.
 - `lib/widgets/` — local building blocks (`AppButton`, `AppTextField`). There is
   intentionally **no shared_ui package**: extract one into its own repo only
   once a second app needs to share it.

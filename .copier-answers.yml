@@ -3,7 +3,7 @@
 _commit: v1.2.0
 _src_path: gh:tejesh-kaliki/kaliki-template
 app_bundle_id: com.mizustack.vocieworklog
-auth: none
+auth: jwt
 caching: none
 db_name: vocie_work_log
 eventing: none
@@ -16,4 +16,5 @@ payments: none
 project_name: Vocie Work Log
 project_slug: vocie-work-log
 push_notifications: none
+verification_method: otp
 

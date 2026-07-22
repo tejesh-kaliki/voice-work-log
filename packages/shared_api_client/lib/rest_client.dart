@@ -4,6 +4,7 @@
 
 import 'package:dio/dio.dart';
 
+import 'auth/auth_client.dart';
 import 'health_other/health_other_client.dart';
 
 /// Vocie Work Log API `v0.1.0`
@@ -19,7 +20,10 @@ class RestClient {
 
   static String get version => '0.1.0';
 
+  AuthClient? _auth;
   HealthOtherClient? _healthOther;
+
+  AuthClient get auth => _auth ??= AuthClient(_dio, baseUrl: _baseUrl);
 
   HealthOtherClient get healthOther => _healthOther ??= HealthOtherClient(_dio, baseUrl: _baseUrl);
 }

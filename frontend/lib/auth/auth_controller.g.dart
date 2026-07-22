@@ -6,7 +6,27 @@ part of 'auth_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authControllerHash() => r'fbc30d2f37d210ddb5d962be77355f55781faeaf';
+String _$pendingVerificationControllerHash() =>
+    r'5d93ad956d3affa4d8c85fa0ad264b81add993a4';
+
+/// Holds the pending verification between the signup and OTP screens. Null when
+/// nothing is awaiting verification.
+///
+/// Copied from [PendingVerificationController].
+@ProviderFor(PendingVerificationController)
+final pendingVerificationControllerProvider = NotifierProvider<
+    PendingVerificationController, PendingVerification?>.internal(
+  PendingVerificationController.new,
+  name: r'pendingVerificationControllerProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$pendingVerificationControllerHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$PendingVerificationController = Notifier<PendingVerification?>;
+String _$authControllerHash() => r'ecc3924c2e90f908fd2422d611c7290a82808fd6';
 
 /// Holds the authenticated [User] (or null when signed out). On startup it
 /// tries to load the current user from a persisted token.

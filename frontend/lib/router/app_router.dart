@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/signup_screen.dart';
+import '../screens/otp_screen.dart';
 import 'app_shell.dart';
 
 part 'app_router.g.dart';
@@ -21,6 +22,11 @@ GoRouter appRouter(Ref ref) {
     (_, next) => refresh.value = next,
     fireImmediately: true,
   );
+  ref.listen(
+    pendingVerificationControllerProvider,
+    (_, next) => refresh.value = next,
+    fireImmediately: true,
+  );
 
   return GoRouter(
     initialLocation: '/',
@@ -29,6 +35,11 @@ GoRouter appRouter(Ref ref) {
       final auth = ref.read(authControllerProvider);
       if (auth.isLoading) return null; // wait for the initial load
       final loggedIn = auth.valueOrNull != null;
+      final awaitingOtp =
+          ref.read(pendingVerificationControllerProvider) != null;
+      final onOtpScreen = state.matchedLocation == '/verify';
+      if (!loggedIn && awaitingOtp) return onOtpScreen ? null : '/verify';
+      if (onOtpScreen) return loggedIn ? '/' : '/login';
       final onAuthScreen =
           state.matchedLocation == '/login' || state.matchedLocation == '/signup';
 
@@ -39,6 +50,7 @@ GoRouter appRouter(Ref ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (_, __) => const SignupScreen()),
+      GoRoute(path: '/verify', builder: (_, __) => const OtpScreen()),
       // Authenticated routes share the AppShell (app bar + sign-out). Add new
       // authed screens as GoRoute entries here.
       ShellRoute(

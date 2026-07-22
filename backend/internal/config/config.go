@@ -2,16 +2,46 @@
 package config
 
 import (
+	"errors"
 	"os"
+	"strconv"
 
 	"gopkg.in/yaml.v3"
 )
+// MailConfig drives the transactional mail package. Provider selects the
+// transport at runtime ("smtp" -> Mailpit/SMTP, "ses" -> AWS SES, anything else
+// -> the log transport, which prints the message to the server log). Switching
+// providers never changes whether credentials leak to clients — they don't.
+type MailConfig struct {
+	Provider      string `yaml:"provider"`
+	SenderAddress string `yaml:"sender_address"`
+	SenderName    string `yaml:"sender_name"`
+	AppName       string `yaml:"app_name"`
+	// BaseURL is the public app URL used to build links (token verification method).
+	BaseURL string `yaml:"base_url"`
+	SMTP SMTPConfig `yaml:"smtp"`
+	SES  SESConfig  `yaml:"ses"`
+}
+
+type SMTPConfig struct {
+	Host     string `yaml:"host"`
+	Port     int    `yaml:"port"`
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
+}
+
+type SESConfig struct {
+	Region          string `yaml:"region"`
+	AccessKeyID     string `yaml:"access_key_id"`
+	SecretAccessKey string `yaml:"secret_access_key"`
+}
 
 type Config struct {
 	Server        ServerConfig        `yaml:"server"`
 	Database      DatabaseConfig      `yaml:"database"`
 	Observability ObservabilityConfig `yaml:"observability"`
 	Token         TokenConfig         `yaml:"token"`
+	Mail          MailConfig          `yaml:"mail"`
 }
 
 // TokenConfig holds JWT signing settings (used by the auth module).
@@ -49,6 +79,14 @@ func envOverride(dst *string, key string) {
 	}
 }
 
+func envOverrideInt(dst *int, key string) {
+	if v := os.Getenv(key); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			*dst = n
+		}
+	}
+}
+
 // Load reads the YAML at path, then applies env overrides for anything that is
 // commonly injected by the deployment environment.
 func Load(path string) (*Config, error) {
@@ -68,6 +106,33 @@ func Load(path string) (*Config, error) {
 	envOverride(&cfg.Database.URL, "DATABASE_URL")
 	envOverride(&cfg.Observability.Endpoint, "OTEL_EXPORTER_OTLP_ENDPOINT")
 	envOverride(&cfg.Token.Secret, "JWT_SECRET")
+	envOverride(&cfg.Mail.Provider, "MAIL_PROVIDER")
+	envOverride(&cfg.Mail.SenderAddress, "MAIL_SENDER_ADDRESS")
+	envOverride(&cfg.Mail.BaseURL, "MAIL_BASE_URL")
+	envOverride(&cfg.Mail.SMTP.Host, "SMTP_HOST")
+	envOverrideInt(&cfg.Mail.SMTP.Port, "SMTP_PORT")
+	envOverride(&cfg.Mail.SMTP.Username, "SMTP_USERNAME")
+	envOverride(&cfg.Mail.SMTP.Password, "SMTP_PASSWORD")
+	envOverride(&cfg.Mail.SES.Region, "SES_REGION")
+	envOverride(&cfg.Mail.SES.AccessKeyID, "SES_ACCESS_KEY_ID")
+	envOverride(&cfg.Mail.SES.SecretAccessKey, "SES_SECRET_ACCESS_KEY")
+
+	if err := checkProductionSecret(cfg); err != nil {
+		return nil, err
+	}
 
 	return cfg, nil
+}
+
+// checkProductionSecret fails fast if the insecure dev JWT secret survived
+// into a real deployment.
+func checkProductionSecret(cfg *Config) error {
+	if os.Getenv("APP_ENV") != "production" {
+		return nil
+	}
+	if cfg.Token.Secret == "" || cfg.Token.Secret == "dev-insecure-change-me" {
+		return errors.New("refusing to start: set a strong JWT_SECRET " +
+			"(the dev default is not allowed when APP_ENV=production)")
+	}
+	return nil
 }
