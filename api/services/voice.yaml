@@ -3,10 +3,14 @@ info:
   title: Vocie Work Log API
   version: 0.1.0
 paths:
-  /v1/voice/transcribe:
+  /voice/transcribe:
     post:
       operationId: transcribeVoice
-      summary: Transcribe an audio recording to text via the configured speaches server
+      summary: >-
+        Transcribe an audio recording via the configured speaches server and
+        persist it as a voice note owned by the caller.
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -25,13 +29,20 @@ paths:
                   description: >-
                     Optional STT model id override. Defaults to the server's
                     configured speaches model when omitted.
+                captured_at:
+                  type: string
+                  format: date-time
+                  description: >-
+                    When the note was actually spoken (e.g. recording start
+                    time), set by the client. Defaults to server receive time
+                    when omitted.
       responses:
         "200":
-          description: Transcription succeeded.
+          description: Transcription succeeded and the note was saved.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranscriptionResult"
+                $ref: "#/components/schemas/VoiceNote"
         "400":
           description: Missing or invalid audio upload.
           content:
@@ -44,16 +55,119 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /voice/notes:
+    get:
+      operationId: listVoiceNotes
+      summary: List all of the caller's voice notes (today and historical), newest first.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - notes
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/VoiceNote"
+  /voice/notes/{noteId}:
+    patch:
+      operationId: updateVoiceNote
+      summary: Manually override a note's transcript.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVoiceNoteRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceNote"
+        "400":
+          description: Invalid body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No such note for this user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteVoiceNote
+      summary: Delete a note.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: No such note for this user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   schemas:
-    TranscriptionResult:
+    VoiceNote:
+      type: object
+      required:
+        - id
+        - transcript
+        - captured_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        transcript:
+          type: string
+          description: The plain-text transcript of the audio.
+        captured_at:
+          type: string
+          format: date-time
+          description: When the note was actually spoken.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UpdateVoiceNoteRequest:
       type: object
       required:
         - transcript
       properties:
         transcript:
           type: string
-          description: The plain-text transcript of the audio.
     Error:
       type: object
       required:

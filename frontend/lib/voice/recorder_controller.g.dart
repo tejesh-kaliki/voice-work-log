@@ -6,32 +6,8 @@ part of 'recorder_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-<<<<<<< HEAD:frontend/lib/auth/auth_controller.g.dart
-String _$pendingVerificationControllerHash() =>
-    r'5d93ad956d3affa4d8c85fa0ad264b81add993a4';
-
-/// Holds the pending verification between the signup and OTP screens. Null when
-/// nothing is awaiting verification.
-///
-/// Copied from [PendingVerificationController].
-@ProviderFor(PendingVerificationController)
-final pendingVerificationControllerProvider = NotifierProvider<
-    PendingVerificationController, PendingVerification?>.internal(
-  PendingVerificationController.new,
-  name: r'pendingVerificationControllerProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$pendingVerificationControllerHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef _$PendingVerificationController = Notifier<PendingVerification?>;
-String _$authControllerHash() => r'ecc3924c2e90f908fd2422d611c7290a82808fd6';
-=======
 String _$recorderControllerHash() =>
-    r'65e6bdc64a8a88b3d6c1d6f809e3eee57c9782fd';
->>>>>>> 2901963 (Add basic voice setup with frontend integrated):frontend/lib/voice/recorder_controller.g.dart
+    r'890bff4928630706ea729907e20fd1eb35b0a8b0';
 
 /// See also [RecorderController].
 @ProviderFor(RecorderController)

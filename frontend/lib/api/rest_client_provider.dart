@@ -4,16 +4,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_api_client/export.dart';
 
+import 'server_config.dart';
 import 'token_storage.dart';
 
 part 'rest_client_provider.g.dart';
-
-/// API base URL. Override at build/run time:
-///   flutter run --dart-define=API_BASE_URL=https://api.example.com
-const apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://localhost:8080',
-);
 
 @Riverpod(keepAlive: true)
 TokenStorage tokenStorage(Ref ref) => TokenStorage(const FlutterSecureStorage());
@@ -52,7 +46,7 @@ class _AuthInterceptor extends QueuedInterceptor {
 
     try {
       // Use a bare Dio so the refresh call isn't itself intercepted.
-      final authClient = RestClient(Dio(), baseUrl: apiBaseUrl).auth;
+      final authClient = RestClient(Dio(), baseUrl: _ref.read(apiBaseUrlProvider)).auth;
       final session = await authClient.refreshToken(
         body: RefreshRequest(refreshToken: refresh),
       );
@@ -73,7 +67,7 @@ class _AuthInterceptor extends QueuedInterceptor {
 @Riverpod(keepAlive: true)
 Dio dio(Ref ref) {
   final dio = Dio(BaseOptions(
-    baseUrl: apiBaseUrl,
+    baseUrl: ref.watch(apiBaseUrlProvider),
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     headers: {'Content-Type': 'application/json'},
@@ -83,7 +77,8 @@ Dio dio(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-RestClient restClient(Ref ref) => RestClient(ref.watch(dioProvider), baseUrl: apiBaseUrl);
+RestClient restClient(Ref ref) =>
+    RestClient(ref.watch(dioProvider), baseUrl: ref.watch(apiBaseUrlProvider));
 
 @riverpod
 AuthClient authClient(Ref ref) => ref.watch(restClientProvider).auth;

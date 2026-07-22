@@ -7,6 +7,8 @@ tags:
     x-displayName: auth
   - name: health_other
     x-displayName: other
+  - name: voice_other
+    x-displayName: other
 paths:
   /auth/signup:
     post:
@@ -166,6 +168,142 @@ paths:
                     type: string
       tags:
         - health_other
+  /voice/transcribe:
+    post:
+      operationId: transcribeVoice
+      summary: Transcribe an audio recording via the configured speaches server and
+        persist it as a voice note owned by the caller.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - audio
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: The recorded audio file (e.g. wav/webm/m4a).
+                model:
+                  type: string
+                  description: Optional STT model id override. Defaults to the server's configured
+                    speaches model when omitted.
+                captured_at:
+                  type: string
+                  format: date-time
+                  description: When the note was actually spoken (e.g. recording start time), set
+                    by the client. Defaults to server receive time when omitted.
+      responses:
+        "200":
+          description: Transcription succeeded and the note was saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceNote"
+        "400":
+          description: Missing or invalid audio upload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: The speaches server was unreachable or returned an error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - voice_other
+  /voice/notes:
+    get:
+      operationId: listVoiceNotes
+      summary: List all of the caller's voice notes (today and historical), newest
+        first.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - notes
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/VoiceNote"
+      tags:
+        - voice_other
+  /voice/notes/{noteId}:
+    patch:
+      operationId: updateVoiceNote
+      summary: Manually override a note's transcript.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVoiceNoteRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceNote"
+        "400":
+          description: Invalid body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No such note for this user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - voice_other
+    delete:
+      operationId: deleteVoiceNote
+      summary: Delete a note.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: No such note for this user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - voice_other
 components:
   securitySchemes:
     bearerAuth:
@@ -298,6 +436,45 @@ components:
           maxLength: 72
           description: 8-72 characters with an uppercase letter, a lowercase letter, a
             digit, and a symbol; no leading or trailing whitespace.
+    VoiceNote:
+      type: object
+      required:
+        - id
+        - transcript
+        - captured_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        transcript:
+          type: string
+          description: The plain-text transcript of the audio.
+        captured_at:
+          type: string
+          format: date-time
+          description: When the note was actually spoken.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UpdateVoiceNoteRequest:
+      type: object
+      required:
+        - transcript
+      properties:
+        transcript:
+          type: string
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
 x-tagGroups:
   - name: Vocie Work Log — auth
     tags:
@@ -305,6 +482,7 @@ x-tagGroups:
   - name: Vocie Work Log API
     tags:
       - health_other
+      - voice_other
 servers:
   - url: http://localhost:8080
     description: Local

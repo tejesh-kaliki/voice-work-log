@@ -6,11 +6,7 @@ part of 'voice_api.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-<<<<<<< HEAD:frontend/lib/router/app_router.g.dart
-String _$appRouterHash() => r'9f918b0994d2f18bbe76474b3639c03af596e0a6';
-=======
-String _$voiceApiHash() => r'266759d39bfa44b8c6234cf80375b32c45599ce7';
->>>>>>> 2901963 (Add basic voice setup with frontend integrated):frontend/lib/voice/voice_api.g.dart
+String _$voiceApiHash() => r'e6124d198509c0d974a80cc025353aadbe3c688e';
 
 /// See also [voiceApi].
 @ProviderFor(voiceApi)

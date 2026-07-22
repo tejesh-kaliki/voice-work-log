@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// A primary action button with a built-in loading state. Local building block;
-/// promote to a shared_ui package once a second app needs it.
+import '../theme/app_theme.dart';
+
+/// The instrument's primary action: solid signal-gold, dark readout label —
+/// the same accent the mic ring uses while processing, so "go" always reads
+/// as the same color in this app.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -18,21 +21,31 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
-      child: FilledButton(
-        onPressed: loading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
+      height: 46,
+      child: Material(
+        color: loading ? AppColors.signal.withValues(alpha: 0.6) : AppColors.signal,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: loading ? null : onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: Center(
+            child: loading
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ink),
+                  )
+                : Text(
+                    label.toUpperCase(),
+                    style: AppType.readout(
+                      size: 12,
+                      color: AppColors.ink,
+                      weight: FontWeight.w700,
+                      spacing: 1.5,
+                    ),
+                  ),
           ),
         ),
-        child: loading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Text(label),
       ),
     );
   }

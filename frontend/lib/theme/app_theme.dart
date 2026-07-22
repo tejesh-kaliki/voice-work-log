@@ -58,7 +58,12 @@ class AppType {
 class WindowSpec {
   const WindowSpec._();
 
-  static const double width = 320;
+  static const double width = 400;
   static const double collapsedHeight = 96;
   static const double expandedHeight = 420;
+
+  /// Login/signup/OTP screens need more room than the collapsed mic pill; the
+  /// window grows to this height while unauthenticated and shrinks back down
+  /// once the user signs in (see router/app_shell.dart).
+  static const double authHeight = 520;
 }

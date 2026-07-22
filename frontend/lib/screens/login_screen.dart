@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/auth_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -43,40 +45,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign in')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
-            children: [
-              AppTextField(
-                label: 'Email',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Password',
-                controller: _password,
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Sign in',
-                loading: state.isLoading,
-                onPressed: _submit,
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.go('/signup'),
-                child: const Text('Create an account'),
-              ),
-            ],
+      backgroundColor: AppColors.ink,
+      body: AuthScaffold(
+        title: 'Sign in',
+        subtitle: 'Your notes, wherever you left them.',
+        footer: Center(
+          child: AuthLink(
+            label: 'CREATE AN ACCOUNT',
+            onTap: () => context.go('/signup'),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              label: 'Email',
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+            ),
+            const SizedBox(height: 14),
+            AppTextField(
+              label: 'Password',
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+            ),
+            const SizedBox(height: 22),
+            AppButton(
+              label: 'Sign in',
+              loading: state.isLoading,
+              onPressed: _submit,
+            ),
+          ],
         ),
       ),
     );

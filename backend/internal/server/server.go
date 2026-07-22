@@ -75,7 +75,7 @@ func Run() {
 	authSvc.Register(api)
 
 	// Domains register their routes here.
-	voice.New(cfg.Speaches).Register(r)
+	voice.New(cfg.Speaches, voice.NewStore(pool)).Register(api, authSvc.ScopeAuth())
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Server.Port,

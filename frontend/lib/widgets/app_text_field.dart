@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// A labelled text field with consistent styling. Local building block.
+import '../theme/app_theme.dart';
+
+/// A labelled text field styled like the recorder's own recessed readouts
+/// (see widgets/recorder_panel.dart's _EditField) rather than a default
+/// Material outline field.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -19,17 +23,34 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      autofillHints: autofillHints,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: AppType.readout(size: 10, color: AppColors.muted, spacing: 1.5),
         ),
-      ),
+        const SizedBox(height: 6),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.panel,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.panelEdge),
+          ),
+          child: TextField(
+            controller: controller,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            autofillHints: autofillHints,
+            style: AppType.body(size: 14, color: AppColors.face),
+            cursorColor: AppColors.signal,
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

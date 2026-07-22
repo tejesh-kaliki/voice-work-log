@@ -5,7 +5,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'log_entry.dart';
 import 'log_store.dart';
 import 'voice_api.dart';
 
@@ -123,14 +122,14 @@ class RecorderController extends _$RecorderController {
     }
 
     try {
-      final transcript = await ref.read(voiceApiProvider).transcribe(path);
-      if (transcript.trim().isEmpty) {
+      final entry = await ref
+          .read(voiceApiProvider)
+          .transcribe(path, capturedAt: _startedAt ?? DateTime.now());
+      if (entry.transcript.trim().isEmpty) {
         _fail('Nothing was heard — try again');
         return;
       }
-      ref.read(logStoreProvider.notifier).add(
-            LogEntry(capturedAt: DateTime.now(), transcript: transcript.trim()),
-          );
+      ref.read(logStoreProvider.notifier).add(entry);
       state = const RecorderState(phase: RecorderPhase.success);
       // Brief success flash, then return to idle.
       Future.delayed(const Duration(milliseconds: 1400), () {

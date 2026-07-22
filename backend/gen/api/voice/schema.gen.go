@@ -4,8 +4,17 @@
 package voice_gen
 
 import (
+	"fmt"
+	"net/http"
+	"time"
+
 	"github.com/gin-gonic/gin"
+	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
+)
+
+const (
+	BearerAuthScopes = "bearerAuth.Scopes"
 )
 
 // Error defines model for Error.
@@ -13,10 +22,21 @@ type Error struct {
 	Error string `json:"error"`
 }
 
-// TranscriptionResult defines model for TranscriptionResult.
-type TranscriptionResult struct {
-	// Transcript The plain-text transcript of the audio.
+// UpdateVoiceNoteRequest defines model for UpdateVoiceNoteRequest.
+type UpdateVoiceNoteRequest struct {
 	Transcript string `json:"transcript"`
+}
+
+// VoiceNote defines model for VoiceNote.
+type VoiceNote struct {
+	// CapturedAt When the note was actually spoken.
+	CapturedAt time.Time          `json:"captured_at"`
+	CreatedAt  time.Time          `json:"created_at"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Transcript The plain-text transcript of the audio.
+	Transcript string    `json:"transcript"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 // TranscribeVoiceMultipartBody defines parameters for TranscribeVoice.
@@ -24,17 +44,32 @@ type TranscribeVoiceMultipartBody struct {
 	// Audio The recorded audio file (e.g. wav/webm/m4a).
 	Audio openapi_types.File `json:"audio"`
 
+	// CapturedAt When the note was actually spoken (e.g. recording start time), set by the client. Defaults to server receive time when omitted.
+	CapturedAt *time.Time `json:"captured_at,omitempty"`
+
 	// Model Optional STT model id override. Defaults to the server's configured speaches model when omitted.
 	Model *string `json:"model,omitempty"`
 }
+
+// UpdateVoiceNoteJSONRequestBody defines body for UpdateVoiceNote for application/json ContentType.
+type UpdateVoiceNoteJSONRequestBody = UpdateVoiceNoteRequest
 
 // TranscribeVoiceMultipartRequestBody defines body for TranscribeVoice for multipart/form-data ContentType.
 type TranscribeVoiceMultipartRequestBody TranscribeVoiceMultipartBody
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// Transcribe an audio recording to text via the configured speaches server
-	// (POST /v1/voice/transcribe)
+	// List all of the caller's voice notes (today and historical), newest first.
+	// (GET /voice/notes)
+	ListVoiceNotes(c *gin.Context)
+	// Delete a note.
+	// (DELETE /voice/notes/{noteId})
+	DeleteVoiceNote(c *gin.Context, noteId openapi_types.UUID)
+	// Manually override a note's transcript.
+	// (PATCH /voice/notes/{noteId})
+	UpdateVoiceNote(c *gin.Context, noteId openapi_types.UUID)
+	// Transcribe an audio recording via the configured speaches server and persist it as a voice note owned by the caller.
+	// (POST /voice/transcribe)
 	TranscribeVoice(c *gin.Context)
 }
 
@@ -47,8 +82,77 @@ type ServerInterfaceWrapper struct {
 
 type MiddlewareFunc func(c *gin.Context)
 
+// ListVoiceNotes operation middleware
+func (siw *ServerInterfaceWrapper) ListVoiceNotes(c *gin.Context) {
+
+	c.Set(BearerAuthScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListVoiceNotes(c)
+}
+
+// DeleteVoiceNote operation middleware
+func (siw *ServerInterfaceWrapper) DeleteVoiceNote(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "noteId" -------------
+	var noteId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "noteId", c.Param("noteId"), &noteId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter noteId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(BearerAuthScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteVoiceNote(c, noteId)
+}
+
+// UpdateVoiceNote operation middleware
+func (siw *ServerInterfaceWrapper) UpdateVoiceNote(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "noteId" -------------
+	var noteId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "noteId", c.Param("noteId"), &noteId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter noteId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(BearerAuthScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UpdateVoiceNote(c, noteId)
+}
+
 // TranscribeVoice operation middleware
 func (siw *ServerInterfaceWrapper) TranscribeVoice(c *gin.Context) {
+
+	c.Set(BearerAuthScopes, []string{})
 
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
@@ -87,5 +191,8 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 		ErrorHandler:       errorHandler,
 	}
 
-	router.POST(options.BaseURL+"/v1/voice/transcribe", wrapper.TranscribeVoice)
+	router.GET(options.BaseURL+"/voice/notes", wrapper.ListVoiceNotes)
+	router.DELETE(options.BaseURL+"/voice/notes/:noteId", wrapper.DeleteVoiceNote)
+	router.PATCH(options.BaseURL+"/voice/notes/:noteId", wrapper.UpdateVoiceNote)
+	router.POST(options.BaseURL+"/voice/transcribe", wrapper.TranscribeVoice)
 }

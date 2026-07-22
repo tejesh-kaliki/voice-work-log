@@ -1,11 +1,20 @@
-/// A single captured work-log note.
-///
-/// For this step the entry holds only the raw transcript; the LLM-extracted
-/// summary/tag and backend persistence are layered on later.
+/// A single captured work-log note, persisted server-side.
 class LogEntry {
-  const LogEntry({required this.capturedAt, required this.transcript});
+  const LogEntry({
+    required this.id,
+    required this.capturedAt,
+    required this.transcript,
+  });
 
-  /// Client-side capture time (not from any model).
+  final String id;
+
+  /// When the note was actually spoken (recording start time).
   final DateTime capturedAt;
   final String transcript;
+
+  LogEntry copyWith({String? transcript}) => LogEntry(
+        id: id,
+        capturedAt: capturedAt,
+        transcript: transcript ?? this.transcript,
+      );
 }

@@ -22,7 +22,7 @@ final tokenStorageProvider = Provider<TokenStorage>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef TokenStorageRef = ProviderRef<TokenStorage>;
-String _$dioHash() => r'8f58ec0751fa684bf2c28dc34f540ec08d166b05';
+String _$dioHash() => r'f0658297131a07bf025fa2e81017f3b32c6932cb';
 
 /// See also [dio].
 @ProviderFor(dio)
@@ -38,7 +38,7 @@ final dioProvider = Provider<Dio>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DioRef = ProviderRef<Dio>;
-String _$restClientHash() => r'b8d909742049f1f0df69d5cbc31b6b41c1f19b45';
+String _$restClientHash() => r'a399dead63c792cfc9621cd81cc9774f5bd3073d';
 
 /// See also [restClient].
 @ProviderFor(restClient)

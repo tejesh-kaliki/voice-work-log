@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/auth_scaffold.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -47,42 +49,41 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
-            children: [
-              AppTextField(label: 'Name', controller: _name),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Email',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Password (min 8 chars)',
-                controller: _password,
-                obscureText: true,
-                autofillHints: const [AutofillHints.newPassword],
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Create account',
-                loading: state.isLoading,
-                onPressed: _submit,
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.go('/login'),
-                child: const Text('I already have an account'),
-              ),
-            ],
+      backgroundColor: AppColors.ink,
+      body: AuthScaffold(
+        title: 'Create account',
+        subtitle: 'One place for everything you say out loud.',
+        footer: Center(
+          child: AuthLink(
+            label: 'I ALREADY HAVE AN ACCOUNT',
+            onTap: () => context.go('/login'),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(label: 'Name', controller: _name),
+            const SizedBox(height: 14),
+            AppTextField(
+              label: 'Email',
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+            ),
+            const SizedBox(height: 14),
+            AppTextField(
+              label: 'Password (min 8 chars)',
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+            const SizedBox(height: 22),
+            AppButton(
+              label: 'Create account',
+              loading: state.isLoading,
+              onPressed: _submit,
+            ),
+          ],
         ),
       ),
     );
