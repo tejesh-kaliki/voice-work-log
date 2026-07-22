@@ -10,7 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	sesv2types "github.com/aws/aws-sdk-go-v2/service/sesv2/types"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
 )
 
 // sesTransport sends via AWS SES v2. Credentials resolve from the static config

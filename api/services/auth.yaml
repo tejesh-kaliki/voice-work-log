@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Vocie Work Log — auth
+  title: Voice Work Log — auth
   version: 0.1.0
 paths:
   /auth/signup:

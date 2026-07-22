@@ -16,8 +16,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/database"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/database"
 )
 
 func init() { gin.SetMode(gin.TestMode) }

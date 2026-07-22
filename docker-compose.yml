@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-vocie_work_log}
+      POSTGRES_DB: ${POSTGRES_DB:-voice_work_log}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -26,7 +26,7 @@ services:
     build:
       context: ./backend
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-vocie_work_log}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-voice_work_log}?sslmode=disable
       SERVER_PORT: "8080"
       APP_ENV: ${APP_ENV:-development}
       JWT_SECRET: ${JWT_SECRET:-dev-insecure-change-me}
@@ -35,9 +35,6 @@ services:
       SMTP_PORT: "1025"
       MAIL_SENDER_ADDRESS: ${MAIL_SENDER_ADDRESS:-no-reply@mizustack.com}
       MAIL_BASE_URL: ${MAIL_BASE_URL:-http://localhost:8080}
-      CONFIG_PATH: "/config/env.yaml"
-    volumes:
-      - ./backend/config/env.yaml:/config/env.yaml:ro
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     depends_on:

@@ -39,7 +39,8 @@ Future<void> main() async {
     await container.read(serverHostProvider.notifier).setHost(storedHost);
   }
 
-  runApp(UncontrolledProviderScope(container: container, child: const VoiceWorkLogApp()));
+  runApp(UncontrolledProviderScope(
+      container: container, child: const VoiceWorkLogApp()));
 }
 
 class VoiceWorkLogApp extends ConsumerWidget {

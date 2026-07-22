@@ -17,12 +17,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/auth"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/mail"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/migrate"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/observability"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/voice"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/auth"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/mail"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/migrate"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/observability"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/voice"
 )
 
 func Run() {

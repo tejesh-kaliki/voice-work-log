@@ -14,8 +14,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	gen "github.com/tejesh-kaliki/vocie-work-log/backend/gen/api/auth"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/database"
+	gen "github.com/tejesh-kaliki/voice-work-log/backend/gen/api/auth"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/database"
 )
 
 const (

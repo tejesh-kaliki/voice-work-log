@@ -1,8 +1,8 @@
 {
-  "name": "vocie-work-log-api",
+  "name": "voice-work-log-api",
   "version": "0.1.0",
   "private": true,
-  "description": "OpenAPI specs for Vocie Work Log (source of truth for the API contract)",
+  "description": "OpenAPI specs for Voice Work Log (source of truth for the API contract)",
   "scripts": {
     "build": "npm run build:local",
     "build:local": "node scripts/build-spec.mjs config/servers-local.yaml",

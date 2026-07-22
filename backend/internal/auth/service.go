@@ -10,10 +10,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	gen "github.com/tejesh-kaliki/vocie-work-log/backend/gen/api/auth"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/database"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/mail"
+	gen "github.com/tejesh-kaliki/voice-work-log/backend/gen/api/auth"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/database"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/mail"
 )
 
 type Service struct {

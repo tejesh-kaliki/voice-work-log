@@ -72,17 +72,23 @@ GoRouter appRouter(Ref ref) {
       final onOtpScreen = state.matchedLocation == '/verify';
       if (!loggedIn && awaitingOtp) return onOtpScreen ? null : '/verify';
       if (onOtpScreen) return loggedIn ? '/' : '/login';
-      final onAuthScreen =
-          state.matchedLocation == '/login' || state.matchedLocation == '/signup';
+      final onAuthScreen = state.matchedLocation == '/login' ||
+          state.matchedLocation == '/signup';
 
       if (!loggedIn && !onAuthScreen) return '/login';
       if (loggedIn && onAuthScreen) return '/';
       return null;
     },
     routes: [
-      GoRoute(path: '/login', pageBuilder: (_, __) => _fadePage(const LoginScreen())),
-      GoRoute(path: '/signup', pageBuilder: (_, __) => _fadePage(const SignupScreen())),
-      GoRoute(path: '/verify', pageBuilder: (_, __) => _fadePage(const OtpScreen())),
+      GoRoute(
+          path: '/login',
+          pageBuilder: (_, __) => _fadePage(const LoginScreen())),
+      GoRoute(
+          path: '/signup',
+          pageBuilder: (_, __) => _fadePage(const SignupScreen())),
+      GoRoute(
+          path: '/verify',
+          pageBuilder: (_, __) => _fadePage(const OtpScreen())),
       // The recorder pill is the entire authed app — it renders its own
       // frameless chrome (drag area, sign-out), so it skips the generic
       // AppShell used by full-window screens. Still needs a Scaffold/Material

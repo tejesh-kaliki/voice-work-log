@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/smtp"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
 )
 
 // smtpTransport sends via a standard SMTP server. Locally this points at

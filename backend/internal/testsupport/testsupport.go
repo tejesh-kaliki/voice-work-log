@@ -19,7 +19,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/migrate"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/migrate"
 )
 
 // TestDB is a per-package test database scoped to its own schema.

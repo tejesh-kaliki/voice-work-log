@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	gen "github.com/tejesh-kaliki/vocie-work-log/backend/gen/api/auth"
+	gen "github.com/tejesh-kaliki/voice-work-log/backend/gen/api/auth"
 )
 
 // authenticate validates the Bearer token. On success it stores user_id/role on

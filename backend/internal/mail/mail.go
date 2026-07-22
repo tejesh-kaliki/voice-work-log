@@ -16,7 +16,7 @@ import (
 	"html/template"
 	"time"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
 )
 
 //go:embed templates/*.html
@@ -94,7 +94,7 @@ func (m *templatedMailer) appName() string {
 	if m.cfg.AppName != "" {
 		return m.cfg.AppName
 	}
-	return "Vocie Work Log"
+	return "Voice Work Log"
 }
 
 func (m *templatedMailer) subject(s string) string {

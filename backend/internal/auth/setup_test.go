@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/auth"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/testsupport"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/auth"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/testsupport"
 )
 
 var (

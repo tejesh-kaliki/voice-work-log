@@ -7,7 +7,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
 )
 
 // TokenIssuer issues and verifies HS256 JWTs.

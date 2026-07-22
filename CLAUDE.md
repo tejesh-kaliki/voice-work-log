@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for AI agents working in Vocie Work Log.
+Guidance for AI agents working in Voice Work Log.
 
 ## Stack
 

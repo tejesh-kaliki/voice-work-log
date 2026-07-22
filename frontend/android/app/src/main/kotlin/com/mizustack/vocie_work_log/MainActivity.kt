@@ -1,4 +1,4 @@
-package com.mizustack.vocie_work_log
+package com.mizustack.voice_work_log
 
 import io.flutter.embedding.android.FlutterActivity
 

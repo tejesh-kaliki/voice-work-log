@@ -1,4 +1,4 @@
-module github.com/tejesh-kaliki/vocie-work-log/backend
+module github.com/tejesh-kaliki/voice-work-log/backend
 
 go 1.26.3
 

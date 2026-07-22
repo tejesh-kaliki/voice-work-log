@@ -8,7 +8,6 @@ import (
 
 	"gopkg.in/yaml.v3"
 )
-
 // MailConfig drives the transactional mail package. Provider selects the
 // transport at runtime ("smtp" -> Mailpit/SMTP, "ses" -> AWS SES, anything else
 // -> the log transport, which prints the message to the server log). Switching

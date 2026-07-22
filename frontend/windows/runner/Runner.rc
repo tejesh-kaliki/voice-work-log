@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.mizustack" "\0"
-            VALUE "FileDescription", "vocie_work_log" "\0"
+            VALUE "FileDescription", "voice_work_log" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "vocie_work_log" "\0"
+            VALUE "InternalName", "voice_work_log" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.mizustack. All rights reserved." "\0"
-            VALUE "OriginalFilename", "vocie_work_log.exe" "\0"
-            VALUE "ProductName", "vocie_work_log" "\0"
+            VALUE "OriginalFilename", "voice_work_log.exe" "\0"
+            VALUE "ProductName", "voice_work_log" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

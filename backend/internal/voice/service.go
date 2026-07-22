@@ -13,9 +13,9 @@ import (
 	"github.com/google/uuid"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	voice_gen "github.com/tejesh-kaliki/vocie-work-log/backend/gen/api/voice"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/config"
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/database"
+	voice_gen "github.com/tejesh-kaliki/voice-work-log/backend/gen/api/voice"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/config"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/database"
 )
 
 // Service implements the generated voice ServerInterface.

@@ -1,4 +1,4 @@
-# Vocie Work Log
+# Voice Work Log
 
 Generated from the kaliki-template stack (Go + Flutter + OpenAPI codegen, Docker-first).
 

@@ -2,19 +2,19 @@
 # Records the answers used to generate this project so `copier update` works.
 _commit: v1.2.0
 _src_path: gh:tejesh-kaliki/kaliki-template
-app_bundle_id: com.mizustack.vocieworklog
+app_bundle_id: com.mizustack.voiceworklog
 auth: jwt
 caching: none
-db_name: vocie_work_log
+db_name: voice_work_log
 eventing: none
-go_module_path: github.com/tejesh-kaliki/vocie-work-log/backend
+go_module_path: github.com/tejesh-kaliki/voice-work-log/backend
 include_example_domain: false
 include_frontend: true
 object_storage: none
 org_domain: mizustack.com
 payments: none
-project_name: Vocie Work Log
-project_slug: vocie-work-log
+project_name: Voice Work Log
+project_slug: voice-work-log
 push_notifications: none
 verification_method: otp
 

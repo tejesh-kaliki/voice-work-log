@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/database"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/database"
 )
 
 // Store is the persistence seam for the auth domain: a hand-written interface

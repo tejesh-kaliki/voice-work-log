@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="vocie_work_log"
+        android:label="voice_work_log"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

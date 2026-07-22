@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tejesh-kaliki/vocie-work-log/backend/internal/testsupport"
+	"github.com/tejesh-kaliki/voice-work-log/backend/internal/testsupport"
 )
 
 func decode(t *testing.T, b []byte) map[string]any {
