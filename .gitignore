@@ -14,3 +14,7 @@ pubspec.lock
 frontend/linuxdeploy-plugin-appimage-x86_64.AppImage
 frontend/linuxdeploy-x86_64.AppImage
 frontend/AppDir
+frontend/AppDirbuild/linux/x64/release/bundle/
+frontend/appimage-build/
+frontend/Voice Work Log-*.AppImage
+frontend/dist/0.1.0+1/

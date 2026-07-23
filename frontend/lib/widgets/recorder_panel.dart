@@ -10,6 +10,7 @@ import '../voice/log_store.dart';
 import '../voice/recorder_controller.dart';
 import 'instrument_dialog.dart';
 import 'mic_button.dart';
+import 'window_controls.dart';
 
 /// The whole widget: a draggable recorder pill that expands into a log panel.
 class RecorderPanel extends ConsumerStatefulWidget {
@@ -112,6 +113,7 @@ class _Header extends StatelessWidget {
                   : Icons.keyboard_arrow_down_rounded),
               tooltip: expanded ? 'Collapse' : 'Show log',
             ),
+            const WindowControls(),
           ],
         ),
       ),

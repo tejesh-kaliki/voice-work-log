@@ -5,6 +5,7 @@ import 'package:window_manager/window_manager.dart';
 import '../api/server_config.dart';
 import '../theme/app_theme.dart';
 import 'instrument_dialog.dart';
+import 'window_controls.dart';
 
 /// Shared chrome for the signed-out screens (login/signup/verify), so they
 /// read as the same instrument as the recorder pill instead of a bolted-on
@@ -56,6 +57,8 @@ class AuthScaffold extends StatelessWidget {
                     ),
                     const Spacer(),
                     const _ServerBadge(),
+                    const SizedBox(width: 4),
+                    const WindowControls(),
                   ],
                 ),
               ),

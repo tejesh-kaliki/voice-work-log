@@ -1,0 +1,24 @@
+version: 1
+
+AppDir:
+  path: AppDir
+
+  app_info:
+    id: com.tejesh.voiceworklog
+    name: Voice Work Log
+    icon: voice_work_log
+    version: "1.0.0"
+    exec: usr/bin/voice_work_log
+    exec_args: $@
+
+  # AppDir/usr is pre-assembled by scripts/docker-entrypoint.sh (the Flutter
+  # bundle plus desktop file/icon); appimage-builder's job here is purely to
+  # resolve and bundle the system shared libraries it links against (GTK,
+  # glib, cairo, etc.) so the result doesn't depend on the host's versions.
+
+  runtime:
+    env:
+      APPDIR: $APPDIR
+
+AppImage:
+  arch: x86_64

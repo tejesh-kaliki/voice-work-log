@@ -33,6 +33,10 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# scripts/build-appimage.sh output
+/dist/
+/AppDir/
+
 # Symbolication related
 app.*.symbols
 
